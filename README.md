@@ -17,6 +17,7 @@
   <img src="https://img.shields.io/badge/Security-Authentication-red">
 </p>
 ---
+
 ### An Authentication Security, Risk Monitoring & Customer Management Platform
 
 AuthGuard Lite is a web-based account security application designed to protect user accounts from brute-force attacks and credential stuffing. It provides secure authentication, login risk scoring, account lockout, IP blocking and audit logging.
