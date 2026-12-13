@@ -1,161 +1,297 @@
-# AuthGuard Lite
+# AuthGuard
 
-Account security for web apps: it blocks password guessing, scores every sign-in for risk, and shows users exactly what has been happening on their account.
+### An Authentication Security, Risk Monitoring & Customer Management Platform
 
-## Problem
+AuthGuard Lite is a web-based account security application designed to protect user accounts from brute-force attacks and credential stuffing. It provides secure authentication, login risk scoring, account lockout, IP blocking and audit logging.
 
-Most apps check a password and stop there. They allow unlimited guesses, and users cannot see whether someone tried to break in. AuthGuard Lite blocks brute-force and credential-stuffing patterns and gives users visibility into their own sign-in activity.
+The application also includes an integrated CRM module that allows administrators to manage customers, track subscriptions, handle support tickets and monitor customer security activity.
 
-## Features
+## 1. Project Features and Functionality
 
-- **Auth:** register and login with validation, bcryptjs hashing, JWT access token.
-- **Brute-force lockout:** 5 failed passwords lock the account for 15 minutes. The API returns `423` with `remainingSeconds` and the login page shows a live countdown. A per-IP rate limiter is a second layer.
-- **Risk scoring:** every sign-in gets a 0-100 score (LOW / MEDIUM / HIGH) with the reasons stored.
-- **Credential-stuffing block:** one IP failing on 3 or more different accounts within 10 minutes is blocked for 30 minutes.
-- **Audit log:** `LOGIN_SUCCESS`, `LOGIN_FAILED`, `ACCOUNT_LOCKED`, `ACCOUNT_UNLOCKED`, `IP_BLOCKED`, each with IP, browser and OS.
-- **Dashboard:** security health score, stat cards, previous sign-in, 7-day activity chart, rule-based "what to do" tips, list of devices you've signed in from (with a "This device" badge), filterable timeline with risk and "new device" badges, CSV export.
-- **Admin tab:** overview counts, 7-day activity chart for all users, top failing IPs, locked accounts with an Unlock button, blocked IPs, global recent events.
-- **CRM module (admin):** customer accounts (company, notes, activate/deactivate), subscription tracking (plan, status, renewal date), support tickets with replies, and a per-customer view of security activity, health score and devices.
-- **Support (customers):** users raise requests and read admin replies. A lockout opens a high-priority ticket automatically; unlocking the account resolves it.
-- **Attack simulator:** `npm run simulate-attack` triggers a lockout and an IP block for demos.
+### Authentication and Account Security
+- User registration and login with input validation.
+- Password hashing using bcryptjs.
+- JWT-based authentication.
+- Account lockout after 5 consecutive failed login attempts for 15 minutes.
+- Live lockout countdown displayed on the login page.
+- IP-based rate limiting to restrict repeated login requests.
+- Automatic IP blocking when credential-stuffing activity is detected.
 
-### Risk score
+### Login Risk Scoring
+- Calculates a risk score between 0 and 100 for every successful sign-in.
+- Identifies unfamiliar IP addresses and browser/OS combinations.
+- Considers recent failed login attempts and suspicious activity across accounts.
+- Classifies sign-ins as LOW, MEDIUM or HIGH risk.
+- Stores risk scores and reasons in the audit logs.
 
-| Signal | Points |
+### Security Dashboard
+- Displays account security health score and statistics.
+- Shows previous login activity and recent security events.
+- Displays recognized devices and new-device indicators.
+- Provides a filterable audit timeline.
+- Includes security recommendations based on account activity.
+- Supports CSV export of audit records.
+
+### Admin Dashboard
+- Displays overall security statistics and recent activity.
+- Shows locked accounts and blocked IP addresses.
+- Identifies IP addresses with repeated login failures.
+- Allows administrators to unlock user accounts.
+- Provides access to global security logs.
+
+### Integrated CRM Module
+- Automatically creates customer records when users register.
+- Tracks customer company information, notes and account status.
+- Supports subscription management with Free, Pro and Enterprise plans.
+- Tracks subscription status and renewal dates.
+- Allows administrators to manage customer support tickets.
+- Provides customer activity details, including security health, devices and login history.
+- Automatically creates a high-priority support ticket when an account is locked.
+- Resolves the lockout ticket when an administrator unlocks the account.
+
+### Attack Simulator
+- Includes a script to simulate failed login attempts.
+- Demonstrates account lockout and IP blocking.
+
+## 2. Technologies Used
+
+| Category | Technologies |
 |---|---|
-| IP never used by this user | +25 |
-| Browser/OS never used by this user | +20 |
-| 3+ failed attempts in the last 10 minutes | +25 |
-| Same IP also failed on other accounts | +30 |
+| Frontend | React, Vite, Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Security | Helmet, express-rate-limit |
+| Device Information | ua-parser-js |
+| API Testing | Jest, Supertest |
+| Development | Git, GitHub, VS Code, Code0 |
 
-LOW below 30, MEDIUM below 60, HIGH otherwise. A user's first sign-in has no history, so it is never "new".
+## 3. Application Architecture
 
-### Health score
+AuthGuard Lite follows a client-server architecture with separate frontend and backend applications.
 
-`100 - 5 x failed sign-ins - 20 x lockouts - 10 x high-risk sign-ins`, over the last 7 days, minimum 0. GOOD is 80+, FAIR is 50-79, POOR is below 50.
+### Frontend
+- Built using React and Vite.
+- React Router handles application navigation.
+- AuthContext manages authentication state.
+- Axios is used for communication with backend APIs.
+- Protected routes restrict access based on authentication and user roles.
 
-## Tech stack
+### Backend
+- Built using Node.js and Express.js.
+- Routes receive API requests and apply the required middleware.
+- Controllers handle authentication, audit logging, administration and CRM operations.
+- Middleware handles JWT verification, role-based authorization, validation, rate limiting and error handling.
+- Services contain business logic for risk scoring, security health scores and CRM operations.
 
-MongoDB, Express, React (Vite), Node.js, Tailwind CSS, Mongoose, bcryptjs, jsonwebtoken, express-rate-limit, helmet, ua-parser-js, Jest + Supertest.
+### Database
+MongoDB stores application data using Mongoose models.
 
-## Project structure
+Main collections include:
+- Users
+- Audit Logs
+- Blocked IPs
+- Customers
+- Subscriptions
+- Support Tickets
+
+### Architecture Flow
 
 ```
-server/
-  models/        User, AuditLog, BlockedIP, Customer, Subscription, Ticket
-  controllers/   auth, audit, admin, crm, support
-  routes/        thin route files
-  middleware/    auth (protect, restrictTo), validate, rateLimiter, errorHandler
-  services/      riskService, scoreService, insightService, crm/ (index + localProvider)
-  utils/         AppError, catchAsync, clientInfo, csv, time
-  scripts/       seedAdmin, simulateAttack
-  tests/         auth.test.js
-client/src/
-  pages/         Login, Register, Dashboard, Admin, Customers, CustomerDetail, Tickets, Support
-  components/    Layout, LockCountdown, AttemptPips, HealthRing, RiskBadge, AuditTimeline
-  context/       AuthContext
-  api/           axios instance
+             React Frontend
+                   |
+                  API
+                   |
+             Express Server
+                   |
+        -----------------------
+        |          |          |
+    Middleware  Controllers  Services
+        |          |          |
+        -----------------------
+                   |
+                MongoDB
 ```
 
-## Setup
+### CRM Architecture
 
-Requires Node 18+ and a running MongoDB (local or Atlas).
+CRM operations are handled through a separate service layer:
+
+- `services/crm/index.js` provides the CRM interface.
+- `services/crm/localProvider.js` handles CRM operations using MongoDB.
+
+This separation allows the CRM implementation to be extended with another provider in the future. Currently, only the local MongoDB provider is implemented.
+
+## 4. Installation and Setup
+
+### Prerequisites
+
+- Node.js 18 or later
+- npm
+- MongoDB (local installation or MongoDB Atlas)
+- Git
+
+### Clone the Repository
 
 ```bash
-# backend
-cd server
-cp .env.example .env        # set MONGO_URI and JWT_SECRET
-npm install
-npm run seed:admin          # creates the admin user from .env
-npm run dev                 # http://localhost:5000
-
-# frontend (new terminal)
-cd client
-npm install
-npm run dev                 # http://localhost:5173
+git clone https://github.com/Mxnojx4/AuthGuard-CRM-Integration.git
+cd AuthGuard-CRM-Integration
 ```
 
-Demo: with the API running, run `npm run simulate-attack` in `server/`, then sign in as the admin to see the locked account and blocked IP.
+### Backend Setup
 
-## API
+Open a terminal:
 
-All responses are JSON. Errors look like `{ "success": false, "message": "..." }` plus extra fields where useful.
+```bash
+cd server
+npm install
+```
 
-| Method | Route | Auth | Description |
-|---|---|---|---|
-| POST | `/api/auth/register` | none | Create account. 400 invalid input, 409 duplicate email |
-| POST | `/api/auth/login` | none | 200 token + risk, 401 wrong credentials (`attemptsLeft`), 423 locked (`remainingSeconds`), 403 IP blocked, 429 rate limited |
-| GET | `/api/auth/me` | user | Current user |
-| GET | `/api/audit?type=&page=&limit=` | user | Own events, newest first |
-| GET | `/api/audit/stats?tz=` | user | Totals, previous sign-in, health score, 7-day activity, devices, recommendations |
-| GET | `/api/audit/export?type=` | user | Own events as CSV (admins can add `scope=all`) |
-| GET | `/api/admin/overview?tz=` | admin | Counts, 7-day activity, top failing IPs |
-| GET | `/api/admin/locked` | admin | Locked accounts |
-| POST | `/api/admin/unlock/:userId` | admin | Unlock and log `ACCOUNT_UNLOCKED` |
-| GET | `/api/admin/blocked-ips` | admin | Active IP blocks |
-| GET | `/api/admin/logs?type=` | admin | Latest 40 events, all users |
-| GET | `/api/support` | user | Own support requests |
-| POST | `/api/support` | user | Create a request (`subject`, `description`, `priority`) |
-| GET | `/api/crm/summary` | admin | Customer, subscription and ticket counts |
-| GET | `/api/crm/customers?search=&status=&page=` | admin | Customers with plan, subscription status, open tickets |
-| GET | `/api/crm/customers/:id` | admin | Customer, subscription, tickets, activity, devices, health |
-| PATCH | `/api/crm/customers/:id` | admin | Update company, notes, status (`inactive` blocks sign-in) |
-| PATCH | `/api/crm/customers/:id/subscription` | admin | Update plan, status, renewal date |
-| POST | `/api/crm/customers/:id/tickets` | admin | Create a ticket for a customer |
-| GET | `/api/crm/tickets?status=&priority=` | admin | All tickets |
-| PATCH | `/api/crm/tickets/:id` | admin | Change status or priority |
-| POST | `/api/crm/tickets/:id/replies` | admin | Reply to a ticket |
+Create a `.env` file from the example:
 
-## CRM integration
+**Windows PowerShell:**
+```powershell
+Copy-Item .env.example .env
+```
 
-All CRM data access goes through `services/crm/index.js`. The rest of the app never touches the CRM models directly, so the data can later live in an external CRM (HubSpot, Zoho) by writing another provider with the same functions and selecting it with `CRM_PROVIDER`. Only the `local` provider (MongoDB) exists today.
+Configure the required environment variables in `server/.env`:
 
-Security events drive the CRM through hooks: registration creates a customer with a free subscription, a lockout opens one ticket (no duplicates while it is open), an admin unlock resolves it, and a deactivated customer is refused at sign-in. Hooks catch their own errors, so a CRM failure never blocks login or registration.
+```env
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_random_secret
+ADMIN_EMAIL=your_admin_email
+ADMIN_PASSWORD=your_strong_admin_password
+```
 
-## Design decisions
+Use your own secure values. Do not commit the `.env` file to GitHub.
 
-- **Lock check before password check:** a locked account never reveals whether the password was right.
-- **Same error for unknown email and wrong password,** plus a dummy bcrypt compare so timing doesn't reveal which emails exist.
-- **Admin enforced on the server** (`protect` then `restrictTo('admin')`). Hiding the tab in React is only cosmetic.
-- **Risk computed before the current attempt is logged,** so it is compared against history, not itself.
-- **CSV cells starting with `= + - @` are prefixed with `'`** to stop formula injection from user-controlled fields like User-Agent.
-- **Services hold the business rules** (risk, score); controllers stay thin.
+Create the administrator account:
 
-## Testing
+```bash
+npm run seed:admin
+```
 
-Automated: `cd server && npm test` (Jest + Supertest + in-memory MongoDB; the first run downloads a MongoDB binary). It covers registration validation, duplicate email, login, wrong-password counter, the 5-attempt lock, locked-account refusal, counter reset, admin 403, admin unlock with audit entry, and the IP block. `tests/crm.test.js` covers customer creation, the lockout ticket and its auto-resolve, admin-only CRM routes, subscription updates and validation, customer activity, deactivation, and support request privacy.
+## 5. How to Run the Application
 
-Manual checklist (mark each after you run it):
+### Start the Backend
 
-| Workflow | Expected | Result |
+From the `server` directory:
+
+```bash
+npm run dev
+```
+
+The backend runs at:
+
+`http://localhost:5000`
+
+### Start the Frontend
+
+Open another terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The frontend runs at:
+
+`http://localhost:5173`
+
+Open the frontend URL in your browser to access AuthGuard Lite.
+
+### Run the Attack Simulator
+
+With the backend running, open another terminal:
+
+```bash
+cd server
+npm run simulate-attack
+```
+
+The simulator triggers failed login attempts to demonstrate account lockout and IP blocking. Sign in as the administrator to inspect the resulting security events.
+
+## 6. Screenshots and Demonstration
+
+The following screenshots demonstrate the main application features.
+
+### Login and Registration
+![Login Page](docs/screenshots/login.png)
+
+### User Security Dashboard
+![Security Dashboard](docs/screenshots/dashboard.png)
+
+### Account Lockout
+![Account Lockout](docs/screenshots/lockout.png)
+
+### Admin Dashboard
+![Admin Dashboard](docs/screenshots/admin.png)
+
+### CRM Customer Management
+![CRM Customers](docs/screenshots/customers.png)
+
+### Support Tickets
+![Support Tickets](docs/screenshots/support.png)
+
+**Demonstration workflow:**
+
+1. Register a new user account.
+2. Log in and explore the security dashboard.
+3. Enter incorrect passwords to demonstrate account lockout.
+4. Run the attack simulator to demonstrate IP blocking.
+5. Sign in as an administrator.
+6. View locked accounts and security events.
+7. Explore CRM customer records, subscriptions and support tickets.
+8. Unlock the account and verify that the lockout ticket is resolved.
+
+## 7. AI Development Experience – Code0
+
+Code0 was used as an AI development assistant during the development and analysis of AuthGuard Lite.
+
+It helped me understand the existing project structure, trace authentication workflows, review security configurations and analyse backend test coverage.
+
+I used Code0 to explore the codebase and obtain technical explanations and recommendations. Its findings were reviewed to improve my understanding of the implementation and identify areas for improvement.
+
+## 8. Specific Tasks Performed Using Code0
+
+The following are five specific tasks performed using Code0:
+
+| No. | Task | Purpose |
 |---|---|---|
-| Register with weak password | Rejected with message | |
-| Register twice with same email | 409 | |
-| Login correct | Dashboard opens, `LOGIN_SUCCESS` logged | |
-| 3 wrong passwords | Pips fill, "2 left" shown | |
-| 5 wrong passwords | Countdown appears, button disabled | |
-| Correct password while locked | Still refused | |
-| Wait out the lock (or admin unlock) | Login works again | |
-| Admin unlock | Row disappears, `ACCOUNT_UNLOCKED` in log | |
-| Normal user opens `/admin` | Redirected to dashboard | |
-| Export CSV with a filter | File contains only that type | |
-| Simulator | Account locked, IP blocked | |
-| Lock an account | One high-priority ticket appears under Tickets | |
-| Admin unlocks it | Ticket becomes Resolved with a system reply | |
-| Admin changes a plan and status | Shown on the customers list | |
-| Admin deactivates a customer | That user can no longer sign in | |
-| User sends a support request | Shows under Tickets, admin reply shows for the user | |
+| 1 | Project Architecture Analysis | Understood the frontend, backend, database and CRM architecture. |
+| 2 | Authentication Flow Analysis | Traced registration and login workflows across frontend and backend files. |
+| 3 | Authentication Security Review | Identified potential security issues involving JWT sessions, account lockout and IP handling. |
+| 4 | Administrator Credential Review | Examined default admin credentials, environment configuration and password logging. |
+| 5 | Backend Test Review | Identified missing test cases for authentication, risk scoring, health scores and CRM workflows. |
 
-## Known limitations
+Detailed prompts, findings and outcomes of these activities are documented in [AI_USAGE.md](AI_USAGE.md).
 
-- No password reset, email verification or 2FA.
-- The JWT is kept in `localStorage`, so an XSS bug could steal it. There is no refresh token or server-side session revocation.
-- The IP rate limiter is in-memory: it resets on restart and does not work across multiple servers (use a Redis store).
-- `TRUST_PROXY=true` trusts the `X-Forwarded-For` header. Behind no proxy, clients can fake their IP; set it to `false` in that case.
-- No IP geolocation, so "new IP" is a string comparison and can false-alarm on mobile networks.
-- Showing "attempts left" confirms the email exists. This is a usability tradeoff.
-- Admins are created only by `npm run seed:admin`.
-- The CRM is built in (MongoDB) and not synced to an external CRM yet. Customers registered before the CRM existed are created the first time an admin opens the customer list or they sign in.
-- No billing or payments: subscriptions are records an admin edits by hand. Lockout tickets stay open if the lock simply expires; an admin resolves them.
-- Support replies are one-way (admin to customer); customers cannot reply on an existing ticket.
-- Pagination is basic. The chart is plain HTML bars (no chart library), and "devices" are derived from sign-in logs, not real sessions, so they cannot be revoked.
+## 9. Testing
+
+Automated backend tests use Jest, Supertest and an in-memory MongoDB database.
+
+Run the tests:
+
+```bash
+cd server
+npm test
+```
+
+The existing test suites cover authentication and CRM functionality, including registration, login, account lockout, admin authorization, customer creation, subscription updates and support request privacy.
+
+Additional edge cases and security scenarios were identified during the Code0 test review and are documented in `AI_USAGE.md`.
+
+## Known Limitations
+
+- Password reset, email verification and two-factor authentication are not implemented.
+- JWT tokens are stored in localStorage and there is no server-side session revocation.
+- The IP rate limiter uses in-memory storage and is not shared across multiple server instances.
+- The CRM currently uses MongoDB and is not synchronized with external CRM platforms.
+- Subscription records are managed manually; payment processing is not implemented.
+- Support replies are currently one-way, from administrators to customers.
+- Device information is derived from sign-in history rather than independently managed sessions.
+
+---
+
+**Repository:** https://github.com/Mxnojx4/AuthGuard-CRM-Integration
