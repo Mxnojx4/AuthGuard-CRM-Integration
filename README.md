@@ -253,7 +253,7 @@ It helped me understand the existing project structure, trace authentication wor
 
 I used Code0 to explore the codebase and obtain technical explanations and recommendations. Its findings were reviewed to improve my understanding of the implementation and identify areas for improvement.
 
-## 8. Specific Tasks Performed Using Code0
+### Tasks Performed Using Code0
 
 The following are four specific tasks performed using Code0:
 
@@ -266,7 +266,7 @@ The following are four specific tasks performed using Code0:
 
 Detailed prompts, findings and outcomes of these activities are documented in [AI_USAGE.md](AI_USAGE.md).
 
-## 9. Testing
+## 8. Testing
 
 Automated backend tests use Jest, Supertest and an in-memory MongoDB database.
 
