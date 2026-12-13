@@ -1,5 +1,22 @@
-# AuthGuard
+<h1 align="center">🛡️ AuthGuard</h1>
 
+<h3 align="center">
+  Authentication Security · Risk Monitoring · Customer Management
+</h3>
+
+<p align="center">
+  A security-focused web application designed to protect user accounts,
+  detect suspicious login activity, and manage customer security operations.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black">
+  <img src="https://img.shields.io/badge/Node.js-Backend-339933?logo=nodedotjs&logoColor=white">
+  <img src="https://img.shields.io/badge/Express.js-Framework-black?logo=express">
+  <img src="https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb&logoColor=white">
+  <img src="https://img.shields.io/badge/Security-Authentication-red">
+</p>
+---
 ### An Authentication Security, Risk Monitoring & Customer Management Platform
 
 AuthGuard Lite is a web-based account security application designed to protect user accounts from brute-force attacks and credential stuffing. It provides secure authentication, login risk scoring, account lockout, IP blocking and audit logging.
